@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { JwtModule } from '@auth0/angular-jwt';
 import { AppComponent } from './app.component';
 import { ChatComponent } from './chat/chat.component';
@@ -18,6 +19,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { LoginComponent } from './login/login.component';
 import { SignupComponent } from './signup/signup.component';
 import { PrivatechatComponent } from './privatechat/privatechat.component';
+import { ToastService } from './toast.service';
+import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 
 export function tokenGetter() {
   return localStorage.getItem('access_token');
@@ -44,14 +47,16 @@ export function tokenGetter() {
     MatSelectModule,
     MatToolbarModule,
     MatCardModule,
+    MatProgressSpinnerModule,
     JwtModule.forRoot({
       config: {
         tokenGetter: tokenGetter
       }
     }),
-    BrowserAnimationsModule
+    BrowserAnimationsModule,
+    PickerComponent
   ],
-  providers: [],
+  providers: [ToastService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

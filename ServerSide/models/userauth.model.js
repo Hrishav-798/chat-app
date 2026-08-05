@@ -8,11 +8,18 @@ var signupSchema = new mongoose.Schema({
   },
   nickName: {
     type: String,
-    required: true
+    required: false,
+    default: null
+  },
+  about: {
+    type: String,
+    required: false,
+    default: "Hey there! I am using ChatApp"
   },
   mobNumber: {
     type: Number,
-    required: true
+    required: false,
+    default: null
   },
   email: {
     type: String,

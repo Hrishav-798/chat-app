@@ -1,1 +1,26 @@
-<p>privatechat works!</p>
+<div class="private-shell">
+  <div class="private-sidebar">
+    <div class="sidebar-brand">
+      <span class="material-icons">chat_bubble</span>
+      <span>ChatApp</span>
+    </div>
+    <a [routerLink]="'/chat'" class="back-link" id="backToGroup">
+      <span class="material-icons">arrow_back</span>
+      Back to Group Chat
+    </a>
+  </div>
+  <div class="private-content">
+    <div class="coming-soon">
+      <div class="coming-soon-icon">
+        <span class="material-icons">lock</span>
+      </div>
+      <h2>Private Chat</h2>
+      <p>Direct messaging between users is coming soon.</p>
+      <p class="coming-soon-sub">In the meantime, join a group room to start chatting with others.</p>
+      <a [routerLink]="'/chat'" class="cta-btn" id="joinGroupBtn">
+        <span class="material-icons">groups</span>
+        Go to Group Chat
+      </a>
+    </div>
+  </div>
+</div>
