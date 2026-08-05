@@ -1,54 +1,58 @@
+require('dotenv').config();
 var express = require("express");
 var fs = require('fs');
 var path = require("path");
 var favicon = require("serve-favicon");
 var morgan = require("morgan");
 var cors = require("cors");
-var bodyParser = require('body-parser');
-var userRoute = require("./routes/userauth.route")
+var userRoute = require("./routes/userauth.route");
 var chat = require("./routes/chat");
 
 var app = express();
-//connecting to mongodb 
-//database connection setup
+
+// Database connection
 const mongoose = require("mongoose");
-mongoose.Promise = global.Promise;
-mongoose.connect("mongodb://localhost:27017/ChatApplication", { useNewUrlParser: true, useUnifiedTopology: true })
+const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/ChatApplication";
+mongoose.connect(MONGO_URI)
   .then(() => console.log('Connected to MongoDB!!'))
   .catch((err) => console.log(err));
 
-//middlewares used
+// Middlewares
 app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 app.use(express.static(__dirname + '/public'));
 
-//create a write stream in append mode
-var accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), { flags: 'a' })
-//set up the logger
-app.use(morgan('combined', { stream: accessLogStream }))
+// Logging
+var accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), { flags: 'a' });
+app.use(morgan('combined', { stream: accessLogStream }));
 
-
-
+// CORS headers for Angular frontend
 app.use((req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "http://localhost:4200");
+  res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_ORIGIN || "http://localhost:4200");
   res.setHeader('Access-Control-Allow-Methods', 'PUT, GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', "Origin, X-Requested-With, Content-Type, Accept, Authorization");
   next();
 });
 
-
-
 var port = process.env.PORT || 3000;
+var socketPort = process.env.SOCKET_PORT || 4000;
 var server = require('http').createServer(app);
-var io = require('socket.io')(server);
 
+// Socket.IO v4 — attach to same HTTP server (port 3000)
+// Note: chat.js creates its own Socket.IO server on port 4000 for group chat
+var io = require('socket.io')(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
+  }
+});
 
 app.use("/", chat);
 app.use("/api", userRoute);
 
-server.listen(port, function (req, res) {
-  console.log("You are listening to port 3000");
+server.listen(port, function () {
+  console.log("You are listening to port " + port);
 });
 
-module.exports = app
+module.exports = app;

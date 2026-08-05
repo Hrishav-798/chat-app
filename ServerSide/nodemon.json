@@ -1,0 +1,6 @@
+{
+  "watch": ["app.js", "routes/", "models/"],
+  "ext": "js",
+  "ignore": ["node_modules/", "*.log"],
+  "exec": "node app.js"
+}

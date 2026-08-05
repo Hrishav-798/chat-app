@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PrivatechatComponent } from './privatechat.component';
 
@@ -6,7 +6,7 @@ describe('PrivatechatComponent', () => {
   let component: PrivatechatComponent;
   let fixture: ComponentFixture<PrivatechatComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ PrivatechatComponent ]
     })

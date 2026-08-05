@@ -47,7 +47,7 @@
               <button type ="submit" mat-raised-button color="primary" class="login" (click)="submit()" [disabled]="success_message!=null">Sign Up</button>
               <div *ngIf="success_message!=null">
                 <span class="text text-danger">{{success_message}}</span>
-                <a  mat-button  [routerLink]="'/login'" routerLinkActive="active" *ngIf="!auth.loggedIn" color="primary">Login</a>
+                <a mat-button [routerLink]="'/login'" routerLinkActive="active" color="primary">Login</a>
               </div>
               <div *ngIf="error_message!=null">
                 {{error_message}}

@@ -1,68 +1,63 @@
 import { Injectable } from "@angular/core";
-import * as io from 'socket.io-client';
-import {Observable,Observer} from 'rxjs';
+import { io, Socket } from 'socket.io-client';
+import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
+
+interface JoinedData { user: string; message: string; count: string; }
+interface LeftData   { user: string; message: string; }
+interface MsgData    { user: string; message: string; }
+interface CountData  { count: string; }
+
 @Injectable()
-export class ChatService{
+export class ChatService {
 
-    private socket = io.connect('http://localhost:4000');
+    private socket: Socket = io(environment.socketUrl);
 
-    joinRoom(data){
-
-        this.socket.emit('join',data);
+    joinRoom(data: any): void {
+        this.socket.emit('join', data);
     }
-    leaveRoom(data){
-        this.socket.emit('leave',data)
+
+    leaveRoom(data: any): void {
+        this.socket.emit('leave', data);
     }
-    newUserJoined()
-    {
-        let observable = new Observable<{user:String, message:String,count:String}>(observer=>{
-            this.socket.on('new user joined', (data)=>{
+
+    newUserJoined(): Observable<JoinedData> {
+        return new Observable<JoinedData>(observer => {
+            this.socket.on('new user joined', (data: JoinedData) => {
                 observer.next(data);
             });
-            return () => {this.socket.disconnect();}
+            return () => { this.socket.disconnect(); };
         });
-
-        return observable;
     }
 
-   userLeftRoom(){
-       let observable = new Observable<{user:String,message:String}>(observer=>{
-           this.socket.on('left room',(data)=>{
-               observer.next(data);
-           });
-           return () => {this.socket.disconnect();}
-       });
-
-       return observable;
-
-   }
-
-
-   sendMessage(data){
-       this.socket.emit('message',data)
-
-   }
-    newMessageReceived(){
-        let observable = new Observable<{user:String,message:String}>(observer=>{
-            this.socket.on('new message',(data)=>{
+    userLeftRoom(): Observable<LeftData> {
+        return new Observable<LeftData>(observer => {
+            this.socket.on('left room', (data: LeftData) => {
                 observer.next(data);
             });
-            return () => {this.socket.disconnect();}
+            return () => { this.socket.disconnect(); };
         });
- 
-        return observable;
     }
 
-  //getting total number of users 
-  totalUsers(){
-   
-     let observable = new Observable<{count:string}>(observer=>{
-         this.socket.on('usercount',(data)=>{
-             observer.next(data);
-         });
-         return () => {this.socket.disconnect();}
-     });
-     return observable;
+    sendMessage(data: any): void {
+        this.socket.emit('message', data);
+    }
 
-  }
+    newMessageReceived(): Observable<MsgData> {
+        return new Observable<MsgData>(observer => {
+            this.socket.on('new message', (data: MsgData) => {
+                observer.next(data);
+            });
+            return () => { this.socket.disconnect(); };
+        });
+    }
+
+    totalUsers(): Observable<CountData> {
+        return new Observable<CountData>(observer => {
+            this.socket.on('usercount', (data: CountData) => {
+                observer.next(data);
+            });
+            return () => { this.socket.disconnect(); };
+        });
+    }
 }

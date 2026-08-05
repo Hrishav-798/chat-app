@@ -1,62 +1,169 @@
-## Group-Chat-Private-Chat-Application-using-MEAN-And-Socket.io
-I have implemented GroupChat Application using MEAN Stack and for real time communication like sending messages ,joining and leaving rooms ,I have used Socket.IO which is a library for Real Time Web Applications.The purpose of the project is to become capable of using socket.io for RTC(Real Time Communication).
+# 💬 MEAN Stack Real-Time Chat Application
 
-## Technologoies Used:
-- Node.js(server side)
-- Express.js(server side)
-- Angular(client side)
-- MongoDB(for storing of data)
-- Angular Material Design (Front end)
-- Socket.IO ( for RTC)
+A full-stack real-time group chat and private chat application built with the **MEAN Stack** (MongoDB, Express, Angular, Node.js) and **Socket.IO** for bidirectional, event-driven communication.
 
-## Socket.IO
-- Socket.IO is a powerful library for real time web  applications.It enables real time,bidirectional and event based communication between the browser and the server
-- It is built on top of Websockets API and Node.js.
-- It is mostly dependent on NPM.
-- It is fast and reliable.Whenever any event occurs the server will get that event  and emit the event to particular connected client.
+---
 
-### Login and Signup  
-- There is Login and Signup options for the user.I have used JWT Authentication for the user authentication.If you are not familiar with JWT then please check out this first [https://github.com/mohitsood5934/Implementing-JWT-using-Node.js]
-![image](https://user-images.githubusercontent.com/26309496/72407845-e37d3380-3786-11ea-9114-cbe837510a09.png)
-- Now firstly we have to signup ,so that we can login in to our application
-![image](https://user-images.githubusercontent.com/26309496/72408319-7f5b6f00-3788-11ea-8024-c7d819ca3ea4.png)
-- Now we can see,user"s record is successfully stored in the database.
-![image](https://user-images.githubusercontent.com/26309496/72409421-b8e1a980-378b-11ea-9597-5f67db1a5c2d.png)
-- Now we can login in to our application
-![image](https://user-images.githubusercontent.com/26309496/72408451-ff81d480-3788-11ea-9015-4be35f08859e.png)
+## 📁 Project Structure
 
-### After successfull login in to the applicaion
-![image](https://user-images.githubusercontent.com/26309496/72408584-4374d980-3789-11ea-80e1-d3693d49c257.png)
-- Routes
-   - localhost:4200/chat                      GroupChat
-   - localhost:4200/privatechat               Private Chat
-###  GroupChat(Fully Implemented)
-- From here onwards most of the things will be done by the use of sockets.
-- We can see total users online displayed is null because ,user did not join any room till now.It will be shown once the user joined  room.
-## Joining of the Room and sending messages to each other
-- Users can join the room by pressing Join Room button
-# First User 
-![image](https://user-images.githubusercontent.com/26309496/72409025-9a2ee300-378a-11ea-8b4c-912fec005089.png)
-#  Second User
-![image](https://user-images.githubusercontent.com/26309496/72409052-af0b7680-378a-11ea-8ca6-17f80afb235e.png)
+```
+Group-Chat-Private-Chat-Application-using-MEAN-And-Socket.io/
+│
+├── ClientSide/
+│   └── chat-app/               # Angular 19 frontend application
+│       ├── src/
+│       │   ├── app/
+│       │   │   ├── chat/        # Group chat component
+│       │   │   ├── privatechat/ # Private chat component
+│       │   │   ├── login/       # Login component
+│       │   │   ├── signup/      # Signup component
+│       │   │   ├── auth.service.ts   # JWT auth service
+│       │   │   ├── chat.service.ts   # Socket.IO service
+│       │   │   ├── auth.guard.ts     # Route guard
+│       │   │   └── app.module.ts
+│       │   └── environments/
+│       │       ├── environment.ts        # Dev config
+│       │       └── environment.prod.ts   # Prod config
+│       └── angular.json
+│
+└── ServerSide/                 # Node.js + Express backend
+    ├── models/
+    │   └── userauth.model.js   # Mongoose User schema
+    ├── routes/
+    │   ├── userauth.route.js   # Auth routes (signup/signin/JWT)
+    │   └── chat.js             # Socket.IO group chat server
+    ├── app.js                  # Express entry point
+    ├── .env                    # ⚠️ NOT committed — copy from .env.example
+    ├── .env.example            # Environment variable template
+    └── package.json
+```
 
+---
 
-## Leaving of the Room 
--  Users can leave the room by pressing Leave Room button
-# First User 
-![image](https://user-images.githubusercontent.com/26309496/72409240-2a6d2800-378b-11ea-862c-2bb13ce3a518.png)
+## 🚀 Tech Stack
 
-#  Second User
-![image](https://user-images.githubusercontent.com/26309496/72409264-3953da80-378b-11ea-9d76-3627d8e4fa00.png)
+| Layer      | Technology                                |
+|------------|-------------------------------------------|
+| Frontend   | Angular 19, Angular Material, TypeScript  |
+| Backend    | Node.js, Express.js                       |
+| Database   | MongoDB + Mongoose 8                      |
+| Real-Time  | Socket.IO v4                              |
+| Auth       | JWT (jsonwebtoken), bcrypt                |
+| Dev Tools  | nodemon, dotenv                           |
 
-- Private Chat will be implemented soon
+---
 
-Thanks and Regards
-Mohit Sood
+## ⚙️ Prerequisites
 
-  
+- **Node.js** v18+
+- **MongoDB** running locally on port `27017`
+- **Angular CLI** v19: `npm install -g @angular/cli`
 
+---
 
+## 🛠️ Setup & Installation
 
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/your-username/your-repo-name.git
+cd Group-Chat-Private-Chat-Application-using-MEAN-And-Socket.io
+```
 
+### 2. Configure the Backend
+
+```bash
+cd ServerSide
+
+# Copy the example env file and fill in your values
+cp .env.example .env
+
+# Install dependencies
+npm install
+
+# Start the server (production)
+npm start
+
+# Start with auto-reload (development)
+npm run dev
+```
+
+The server runs on:
+- **REST API** → `http://localhost:3000`
+- **Socket.IO** → `http://localhost:4000`
+
+### 3. Configure the Frontend
+
+```bash
+cd ClientSide/chat-app
+
+# Install dependencies
+npm install
+
+# Start the dev server
+npm start
+```
+
+The Angular app runs at → `http://localhost:4200`
+
+---
+
+## 🔑 Environment Variables (ServerSide/.env)
+
+| Variable         | Description                        | Default                                    |
+|------------------|------------------------------------|--------------------------------------------|
+| `PORT`           | Express HTTP port                  | `3000`                                     |
+| `SOCKET_PORT`    | Socket.IO server port              | `4000`                                     |
+| `MONGO_URI`      | MongoDB connection string          | `mongodb://localhost:27017/ChatApplication`|
+| `JWT_SECRET`     | Secret key for signing JWT tokens  | *(must be set in production)*              |
+| `JWT_EXPIRES_IN` | JWT token expiry                   | `2h`                                       |
+| `CLIENT_ORIGIN`  | Allowed CORS origin                | `http://localhost:4200`                    |
+
+> ⚠️ **Never commit your `.env` file.** It is excluded in `.gitignore`.
+
+---
+
+## 📡 API Endpoints
+
+### Auth (`/api`)
+
+| Method | Endpoint          | Description          |
+|--------|-------------------|----------------------|
+| POST   | `/api/signup`     | Register a new user  |
+| POST   | `/api/signin`     | Login, receive JWT   |
+| GET    | `/api/protectedRoute` | Test protected route |
+
+### Application Routes (Angular)
+
+| Route              | Component         |
+|--------------------|-------------------|
+| `/login`           | Login             |
+| `/signup`          | Signup            |
+| `/chat`            | Group Chat        |
+| `/privatechat`     | Private Chat      |
+
+---
+
+## ✨ Features
+
+- ✅ User Signup & Login with **JWT Authentication**
+- ✅ **Group Chat** — join/leave rooms, broadcast messages
+- ✅ Real-time **user count** updates via Socket.IO events
+- ✅ **Route guards** — unauthenticated users redirected to login
+- ✅ Environment-based configuration (dev/prod)
+- 🔄 Private Chat *(in progress)*
+
+---
+
+## 🧪 Running Tests
+
+```bash
+cd ClientSide/chat-app
+npm test
+```
+
+---
+
+## 📝 License
+
+ISC

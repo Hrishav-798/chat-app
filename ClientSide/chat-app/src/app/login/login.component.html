@@ -19,24 +19,24 @@
             <form [formGroup]="loginForm">
               <div class="example-container">
                     <mat-form-field>
-                       <input matInput placeholder="Email"  [(ngModel)]="email" name="email" formControlName="email" >
+                       <input matInput placeholder="Email" name="email" formControlName="email" >
                    </mat-form-field>
                    <br>
-            <!--display error message -->
-            <span *ngIf="loginForm.get('email').dirty || loginForm.get('email').touched">
-              <span *ngIf="loginForm.get('email').errors?.required" class="text text-danger" id="emailError">Email is required</span>
+            <!-- display error message -->
+            <span *ngIf="loginForm.get('email')?.dirty || loginForm.get('email')?.touched">
+              <span *ngIf="loginForm.get('email')?.errors?.['required']" class="text text-danger" id="emailError">Email is required</span>
                
              </span> 
 
               <br>
               
                 <mat-form-field>
-                  <input type="password" matInput placeholder="Password" name="password" formControlName="password" [(ngModel)]="password">
+                  <input type="password" matInput placeholder="Password" name="password" formControlName="password">
                 </mat-form-field>
                  <br>
-                  <!--display error message -->
-            <span *ngIf="loginForm.get('password').dirty || loginForm.get('password').touched">
-              <span *ngIf="loginForm.get('password').errors?.required" class="text text-danger" id="passwordError">Password is required</span>
+                  <!-- display error message -->
+            <span *ngIf="loginForm.get('password')?.dirty || loginForm.get('password')?.touched">
+              <span *ngIf="loginForm.get('password')?.errors?.['required']" class="text text-danger" id="passwordError">Password is required</span>
                
              </span> 
               
@@ -50,7 +50,7 @@
              
            
             <button type ="submit" mat-raised-button color="primary" class="login" (click)="submit()" [disabled]="!loginForm.valid">Login</button>
-             <div *ngIf="error_message!=null">
+             <div *ngIf="error_message">
                <span style="color:red">{{error_message}}</span>
              </div>
           </mat-card-actions>

@@ -1,48 +1,43 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder } from '../../../node_modules/@angular/forms';
-import {FormGroup,Validators,FormArray,FormControl} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
 import { first } from 'rxjs/operators';
 
 @Component({
+  standalone: false,
   selector: 'app-login',
   templateUrl: './login.component.html'
 })
-export class LoginComponent {
- // public email: string;
-  //public password: string;
-  public error_message: string;
-  public u :string;
-  constructor(private auth: AuthService, private router: Router,private fb:FormBuilder) { }
-  //Reactive Form
-  loginForm:FormGroup
+export class LoginComponent implements OnInit {
+  public error_message: string = '';
+  public u: string = '';
+  loginForm!: FormGroup;
 
-  ngOnInit() { 
+  constructor(private auth: AuthService, private router: Router, private fb: FormBuilder) { }
 
-    this.loginForm=this.fb.group({
-     email:["",Validators.required],
-     password:["",Validators.required]
-    })
+  ngOnInit() {
+    this.loginForm = this.fb.group({
+      email: ['', Validators.required],
+      password: ['', Validators.required]
+    });
   }
 
   navigateToChat() {
     this.router.navigateByUrl('/chat', { state: this.loginForm.value });
-    console.log(this.loginForm.value);
   }
 
   public submit() {
-    this.auth.login(this.loginForm.get("email").value, this.loginForm.get('password').value)
+    this.auth.login(this.loginForm.get('email')!.value, this.loginForm.get('password')!.value)
       .pipe(first())
       .subscribe(
-        result =>{ 
-        this.router.navigateByUrl('/chat')
-        
+        _result => {
+          this.navigateToChat();
+          this.router.navigateByUrl('/chat');
         },
-        error=>{
-          this.error_message="Invalid Credentials"
-
-        });
-        this.navigateToChat()
+        _error => {
+          this.error_message = 'Invalid Credentials';
+        }
+      );
   }
 }

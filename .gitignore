@@ -1,0 +1,17 @@
+# ================================
+# Root-level .gitignore
+# ================================
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Serena AI assistant metadata
+.serena/
+
+# Lock files at root (workspaces use their own)
+package-lock.json

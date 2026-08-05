@@ -1,0 +1,20 @@
+# ================================
+# ServerSide .gitignore
+# ================================
+
+# Dependencies
+node_modules/
+
+# Environment secrets — NEVER commit .env
+.env
+
+# Runtime logs
+*.log
+access.log
+logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,16 +1,23 @@
-# See http://help.github.com/ignore-files/ for more about ignoring files.
+# ================================
+# ClientSide Angular .gitignore
+# ================================
 
-# compiled output
+# Compiled output
 /dist
 /tmp
 /out-tsc
-# Only exists if Bazel was run
 /bazel-out
 
-# dependencies
+# Dependencies
 /node_modules
 
-# profiling files
+# Angular build cache
+/.angular/cache
+
+# Environment files — keep .example, ignore real secrets
+# (environment.ts is committed since it only holds localhost dev URLs)
+
+# Profiling files
 chrome-profiler-events*.json
 speed-measure-plugin*.json
 
@@ -22,8 +29,6 @@ speed-measure-plugin*.json
 *.launch
 .settings/
 *.sublime-workspace
-
-# IDE - VSCode
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -31,7 +36,7 @@ speed-measure-plugin*.json
 !.vscode/extensions.json
 .history/*
 
-# misc
+# Misc
 /.sass-cache
 /connect.lock
 /coverage
