@@ -1,86 +1,292 @@
-<div class="container-fluid">
-    <form [formGroup]="chatForm">
-    <div class="row">
-         <div class="col-md-6">
-            <span style="color:black;"><b>Welcome,{{userInfo?.email}}</b></span>
-             <mat-card>
-                <mat-card-header>
-                    <mat-card-title><span style="color:LightCoral ">Group Chat Application</span></mat-card-title>
-                     <mat-card-subtitle></mat-card-subtitle>
-                </mat-card-header>
-                  <mat-card-content>
-                     <h6 style="color:indigo"></h6>
-                     <h6 style="color:indigo">Join any room</h6>
-                    <!--UserName-->
-                    <mat-form-field>
-                           <input matInput type="text" [(ngModel)]="userJoined" formControlName="user" required id="username" placeholder="Enter username">
-                    </mat-form-field><br>
-                        <!-- display error message -->
-                   <span *ngIf="chatForm.get('user')?.dirty || chatForm.get('user')?.touched">
-                      <span *ngIf="chatForm.get('user')?.errors?.['required']" class="text text-danger" id="userError">User is required</span>
-                     </span> 
-                    <br>
-                    <br>
-                   <!--Select Room-->
-                    <mat-form-field>
-                        <mat-select formControlName="room" [(ngModel)]="roomJoined" required (change)="changeRoom($event)" placeholder="Select Room">
-                           <mat-option *ngFor="let room of roomsForChat" [value]="room">
-                             {{room}}
-                         </mat-option>
-                        </mat-select>
-                    </mat-form-field><br>
-                  <!-- display error message -->
-                  <span *ngIf="chatForm.get('room')?.dirty || chatForm.get('room')?.touched">
-                    <span *ngIf="chatForm.get('room')?.errors?.['required']" class="text text-danger" id="roomError">Room is required</span>
-                   </span> 
-                  <br>
-                  <br>
-                <br>
-                <button mat-raised-button color="primary" (click)="join()" [disabled]="joined">Join Room</button>&nbsp;&nbsp;
-                <button mat-raised-button color="accent" (click)="leave()">Leave Room</button>  
-                <br>
-                <div *ngIf="join_message">
-                   <h5> <span style="color:red;"> {{join_message}}</span></h5>
-                </div>
-                <div *ngIf="leave_message">
-                   <h5> <span style="color:red;">{{leave_message}}</span></h5>
-                </div>
-                </mat-card-content>
-                <mat-card-actions>
-                   
-                </mat-card-actions>
-              </mat-card>
+<div class="chat-shell" [class.mobile-chat-open]="isMobileChatOpen">
 
-              </div>
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside class="sidebar">
+    <!-- Current user header -->
+    <div class="sidebar-header">
+      <div class="user-avatar-wrap" (click)="openProfile()" style="cursor: pointer;" title="Open Profile">
+        <div class="avatar" [style.background]="avatarColor(currentUser?.name || 'U')">
+          {{ getInitials(currentUser?.name || 'U') }}
+        </div>
+        <div class="user-meta">
+          <span class="user-name">{{ currentUser?.name }}</span>
+          <span class="user-status">
+            <span class="status-dot"></span> Online
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" (click)="toggleDarkMode()" [title]="isDarkMode ? 'Light mode' : 'Dark mode'" id="themeToggle">
+          <span class="material-icons">{{ isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+        </button>
+        <button class="icon-btn" (click)="logout()" title="Logout" id="logoutBtn">
+          <span class="material-icons">logout</span>
+        </button>
+      </div>
+    </div>
 
-              <div class="col-md-6">
-                  <span style="color:crimson"><h4>Total Users Online:{{count}}</h4></span>
+    <!-- Search bar -->
+    <div class="search-wrap">
+      <span class="material-icons search-icon">search</span>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search rooms…"
+        [(ngModel)]="searchQuery"
+        id="roomSearch">
+    </div>
 
-                <mat-card>
-                    <mat-card-header>
-            
-                        <mat-card-title><span style="color:LightCoral ">Group Chat Box</span></mat-card-title>
-                         
-                    </mat-card-header>
-                    <mat-card-content>
-                        <div class="well" style="height:200px; padding:15px;">
-                            <div *ngFor="let item of messageArray">
-                             <span><strong>{{item.user}} : </strong> {{item.message}}</span>
-                             </div>
-                        </div>
-                        <mat-form-field>
-                        <input type="text" matInput formControlName="messageText" id='messageText' placeholder="Enter Message">   
-                        </mat-form-field>
-                    </mat-card-content>
-                    <mat-card-actions>
-                                 
-                        <button type="button" class="btn btn-success pull-right" (click)="sendMessage()" id="send">Send</button>
-                    </mat-card-actions>
-                  </mat-card>
-    
+    <!-- Room list -->
+    <div class="room-list">
+      <p class="room-list-label">ROOMS</p>
+      <button
+        *ngFor="let room of filteredRooms"
+        class="room-item"
+        [class.active]="room === joinedRoom"
+        (click)="selectRoom(room)"
+        [id]="'room-' + room">
+        <div class="room-avatar" [style.background]="avatarColor(room)">
+          {{ getInitials(room) }}
+        </div>
+        <div class="room-info">
+          <span class="room-name">{{ room }}</span>
+          <span class="room-preview">
+            {{ room === joinedRoom ? (messages.length > 0 ? messages[messages.length - 1].message : 'No messages yet') : 'Tap to join' }}
+          </span>
+        </div>
+        <span class="room-badge" *ngIf="room === joinedRoom">
+          <span class="material-icons" style="font-size:14px;color:var(--accent)">radio_button_checked</span>
+        </span>
+      </button>
+      <div class="empty-search" *ngIf="filteredRooms.length === 0">
+        No rooms found
+      </div>
+    </div>
 
-              </div>
+    <!-- Sidebar footer -->
+    <div class="sidebar-footer">
+      <a [routerLink]="'/privatechat'" class="sidebar-footer-link" id="privateChatLink">
+        <span class="material-icons">lock</span>
+        Private Chat
+      </a>
+    </div>
+    <!-- Profile Panel (Slide-in) -->
+    <div class="profile-panel" [class.open]="isProfileOpen">
+      <div class="profile-header">
+        <button class="icon-btn" (click)="closeProfile()" title="Back">
+          <span class="material-icons">arrow_back</span>
+        </button>
+        <h2>Profile</h2>
+      </div>
+      
+      <div class="profile-content">
+        <div class="profile-avatar-large" [style.background]="avatarColor(currentUser?.name || 'U')">
+          {{ getInitials(currentUser?.name || 'U') }}
+        </div>
+        
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" formControlName="name" class="profile-input" placeholder="Your name" />
+          </div>
           
-        </div>
+          <div class="form-group">
+            <label>About</label>
+            <input type="text" formControlName="about" class="profile-input" placeholder="e.g. Hey there! I am using ChatApp" />
+          </div>
+          
+          <div class="form-group info-group">
+            <label>Email (Identifier)</label>
+            <div class="info-text">{{ currentUser?.email }}</div>
+          </div>
+          
+          <button type="submit" class="save-btn" [disabled]="profileForm.invalid || isSavingProfile">
+            <span class="material-icons" *ngIf="!isSavingProfile">save</span>
+            <mat-spinner diameter="20" *ngIf="isSavingProfile"></mat-spinner>
+            <span>Save Changes</span>
+          </button>
         </form>
+        
+        <div class="settings-section">
+          <h3>Settings</h3>
+          
+          <div class="setting-item" (click)="toggleDarkMode()">
+            <div class="setting-icon"><span class="material-icons">{{ isDarkMode ? 'dark_mode' : 'light_mode' }}</span></div>
+            <div class="setting-text">Theme</div>
+            <div class="setting-action">{{ isDarkMode ? 'Dark' : 'Light' }}</div>
+          </div>
+          
+          <div class="setting-item stub" title="Coming soon">
+            <div class="setting-icon"><span class="material-icons">notifications</span></div>
+            <div class="setting-text">Notifications</div>
+            <div class="setting-action">Coming soon</div>
+          </div>
+          
+          <div class="setting-item stub" title="Coming soon">
+            <div class="setting-icon"><span class="material-icons">lock</span></div>
+            <div class="setting-text">Privacy</div>
+            <div class="setting-action">Coming soon</div>
+          </div>
+          
+          <div class="setting-item logout" (click)="logout()">
+            <div class="setting-icon"><span class="material-icons">logout</span></div>
+            <div class="setting-text">Log Out</div>
+          </div>
         </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ============================================================
+       MAIN CHAT PANE
+  ============================================================ -->
+  <main class="chat-pane">
+
+    <!-- Chat header -->
+    <div class="chat-header">
+      <!-- Mobile back button -->
+      <button class="icon-btn mobile-back" (click)="backToList()" id="backBtn">
+        <span class="material-icons">arrow_back</span>
+      </button>
+      <div class="chat-header-info" *ngIf="joinedRoom; else noRoom">
+        <div class="avatar sm" [style.background]="avatarColor(joinedRoom)">
+          {{ getInitials(joinedRoom) }}
+        </div>
+        <div>
+          <p class="chat-room-name">{{ joinedRoom }}</p>
+          <p class="chat-room-sub">Group chat</p>
+        </div>
+      </div>
+      <ng-template #noRoom>
+        <p class="chat-header-empty">Select a room to start chatting</p>
+      </ng-template>
+    </div>
+
+    <!-- Message area -->
+    <div class="messages-area" #messageContainer>
+
+      <!-- Empty state -->
+      <div class="messages-empty" *ngIf="!joinedRoom">
+        <div class="empty-icon">
+          <span class="material-icons">chat_bubble_outline</span>
+        </div>
+        <h3>Pick a room</h3>
+        <p>Select a room from the sidebar to start chatting</p>
+      </div>
+
+      <!-- Message list -->
+      <ng-container *ngFor="let msg of messages; let i = index">
+
+        <!-- Date separator -->
+        <div class="date-separator" *ngIf="msg.dateSeparator">
+          <span>{{ msg.dateSeparator }}</span>
+        </div>
+
+        <!-- System / join / leave message -->
+        <div class="system-msg" *ngIf="msg.isSystem">
+          <span>{{ msg.message }}</span>
+        </div>
+
+        <!-- Normal chat bubble -->
+        <div class="msg-row" *ngIf="!msg.isSystem"
+             [class.own]="msg.isOwn"
+             [class.other]="!msg.isOwn">
+
+          <!-- Other user avatar (left) -->
+          <div class="msg-avatar"
+               *ngIf="!msg.isOwn && msg.showAvatar"
+               [style.background]="avatarColor(msg.user)">
+            {{ getInitials(msg.user) }}
+          </div>
+          <div class="msg-avatar ghost" *ngIf="!msg.isOwn && !msg.showAvatar"></div>
+
+          <div class="msg-group">
+            <!-- Sender name (others only, first in group) -->
+            <span class="msg-sender" *ngIf="!msg.isOwn && msg.showAvatar">{{ msg.user }}</span>
+
+            <div class="msg-bubble">
+              <img *ngIf="msg.imageUrl" [src]="msg.imageUrl" class="msg-image" alt="Uploaded photo" />
+              <span class="msg-text" *ngIf="msg.message">{{ msg.message }}</span>
+              <span class="msg-time">{{ formatTime(msg.timestamp) }}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator" *ngIf="typingUsers.length > 0">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="typing-text">{{ typingText }}</span>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="input-area" *ngIf="joinedRoom">
+      
+      <!-- Image Preview -->
+      <div class="image-preview-container" *ngIf="imagePreviewUrl">
+        <div class="image-preview-wrapper">
+          <img [src]="imagePreviewUrl" alt="Preview" />
+          <button type="button" class="icon-btn remove-image-btn" (click)="removeImage()" title="Remove image">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Emoji Picker Popover -->
+      <div class="emoji-picker-container" *ngIf="showEmojiPicker">
+        <emoji-mart 
+          (emojiSelect)="addEmoji($event)" 
+          [darkMode]="isDarkMode"
+          title="Pick your emoji…" 
+          emoji="grinning">
+        </emoji-mart>
+      </div>
+
+      <form [formGroup]="chatForm" (ngSubmit)="sendMessage()">
+        
+        <!-- Attach File Input (Hidden) -->
+        <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" style="display: none" />
+        
+        <!-- Attach stub replaced with actual attach logic -->
+        <button type="button" class="icon-btn input-action" (click)="fileInput.click()" title="Attach photo" id="attachBtn">
+          <span class="material-icons">attach_file</span>
+        </button>
+        
+        <!-- Emoji button -->
+        <button type="button" class="icon-btn input-action" (click)="toggleEmojiPicker()" title="Emoji" id="emojiBtn">
+          <span class="material-icons">emoji_emotions</span>
+        </button>
+
+        <textarea
+          #messageInput
+          class="message-input"
+          formControlName="messageText"
+          placeholder="Type a message…"
+          rows="1"
+          (keydown)="onKeydown($event)"
+          (input)="onInputChange()"
+          id="messageTextarea">
+        </textarea>
+
+        <button type="submit"
+                class="send-btn"
+                [disabled]="(!chatForm.get('messageText')!.value?.trim() && !selectedImage) || isUploading"
+                id="sendBtn">
+          <mat-spinner diameter="20" *ngIf="isUploading" style="margin: auto;"></mat-spinner>
+          <span class="material-icons" *ngIf="!isUploading">send</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Join prompt if room selected but not in chat yet -->
+    <div class="join-prompt" *ngIf="selectedRoom && !joinedRoom">
+      <p>Click a room to join and start chatting</p>
+    </div>
+  </main>
+</div>

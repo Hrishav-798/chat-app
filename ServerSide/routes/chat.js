@@ -6,8 +6,9 @@ var server = require('http').createServer(app);
 // Socket.IO v4: use cors option instead of removed io.origins()
 var io = require('socket.io')(server, {
   cors: {
-    origin: "*",
-    methods: ["GET", "POST"]
+    origin: /^http:\/\/localhost(:\d+)?$/,
+    methods: ["GET", "POST"],
+    credentials: true
   }
 });
 
@@ -18,10 +19,10 @@ server.listen(4000, function () {
 var users = 0;
 
 io.on('connection', function (socket) {
-  console.log("User connected");
+  console.log("User connected:", socket.id);
 
   socket.on('disconnect', function () {
-    console.log("User disconnected");
+    console.log("User disconnected:", socket.id);
   });
 
   // Join room
@@ -53,7 +54,21 @@ io.on('connection', function (socket) {
 
   // Send message
   socket.on('message', function (data) {
-    io.in(data.room).emit('new message', { user: data.user, message: data.message });
+    socket.broadcast.to(data.room).emit('new message', { 
+      user: data.user, 
+      message: data.message,
+      imageUrl: data.imageUrl
+    });
+  });
+
+  // Typing indicator
+  // Payload: { user: string, room: string, isTyping: boolean }
+  // Broadcasts 'user typing' to all others in the room (not the sender)
+  socket.on('typing', function (data) {
+    socket.broadcast.to(data.room).emit('user typing', {
+      user: data.user,
+      isTyping: data.isTyping
+    });
   });
 });
 

@@ -5,12 +5,13 @@ import { AuthGuard } from './auth.guard';
 import { LoginComponent } from './login/login.component';
 import { SignupComponent } from './signup/signup.component';
 import { PrivatechatComponent } from './privatechat/privatechat.component';
+
 const routes: Routes = [
-  {path:'',component:LoginComponent},
-  {path:'login',component:LoginComponent},
-  {path:'signup',component:SignupComponent},
-  {path:'chat',component:ChatComponent},
-  {path:'privatechat',component:PrivatechatComponent,canActivate: [AuthGuard]}
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login',       component: LoginComponent },
+  { path: 'signup',      component: SignupComponent },
+  { path: 'chat',        component: ChatComponent,        canActivate: [AuthGuard] },
+  { path: 'privatechat', component: PrivatechatComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

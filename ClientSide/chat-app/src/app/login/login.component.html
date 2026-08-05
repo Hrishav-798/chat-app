@@ -1,60 +1,169 @@
-<br>
-<br>
-<div class="container">
-  <div class="row">
-   <div class="col-md-3">
+<div class="auth-page">
+  <!-- Background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
 
-   </div>
-   <div class="col-md-5">
-    
-      <mat-card class="example-card">
-          <mat-card-header>
-                  
-            <mat-card-title><span style="color:LightCoral ">Chat Application</span></mat-card-title>
-            <mat-card-subtitle></mat-card-subtitle>
-          </mat-card-header>
-         
-          <mat-card-content>
-            <h6 style="color:indigo">Login with your credentials</h6>
-            <form [formGroup]="loginForm">
-              <div class="example-container">
-                    <mat-form-field>
-                       <input matInput placeholder="Email" name="email" formControlName="email" >
-                   </mat-form-field>
-                   <br>
-            <!-- display error message -->
-            <span *ngIf="loginForm.get('email')?.dirty || loginForm.get('email')?.touched">
-              <span *ngIf="loginForm.get('email')?.errors?.['required']" class="text text-danger" id="emailError">Email is required</span>
-               
-             </span> 
+  <div class="auth-card">
+    <!-- Logo / Brand -->
+    <div class="auth-brand">
+      <div class="auth-logo">
+        <span class="material-icons">chat_bubble</span>
+      </div>
+      <h1 class="auth-title">ChatApp</h1>
+      <p class="auth-subtitle">Connect with your team instantly</p>
+    </div>
 
-              <br>
-              
-                <mat-form-field>
-                  <input type="password" matInput placeholder="Password" name="password" formControlName="password">
-                </mat-form-field>
-                 <br>
-                  <!-- display error message -->
-            <span *ngIf="loginForm.get('password')?.dirty || loginForm.get('password')?.touched">
-              <span *ngIf="loginForm.get('password')?.errors?.['required']" class="text text-danger" id="passwordError">Password is required</span>
-               
-             </span> 
-              
-              
-              </div>
-              </form>
-            
-          </mat-card-content>
+    <!-- Tab Pills -->
+    <div class="auth-tabs">
+      <button
+        class="auth-tab"
+        [class.active]="activeTab === 'login'"
+        (click)="switchTab('login')"
+        id="loginTab">
+        Sign In
+      </button>
+      <button
+        class="auth-tab"
+        [class.active]="activeTab === 'signup'"
+        (click)="switchTab('signup')"
+        id="signupTab">
+        Create Account
+      </button>
+      <div class="tab-indicator" [class.right]="activeTab === 'signup'"></div>
+    </div>
 
-          <mat-card-actions>
-             
-           
-            <button type ="submit" mat-raised-button color="primary" class="login" (click)="submit()" [disabled]="!loginForm.valid">Login</button>
-             <div *ngIf="error_message">
-               <span style="color:red">{{error_message}}</span>
-             </div>
-          </mat-card-actions>
-        </mat-card>
+    <!-- Login Form -->
+    <div class="auth-form-wrapper" [class.slide-out-left]="activeTab === 'signup'" [class.slide-in]="activeTab === 'login'">
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" *ngIf="activeTab === 'login'" novalidate>
+
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">Email address</label>
+          <div class="field-input-wrap" [class.field-error]="lf['email'].invalid && lf['email'].touched">
+            <span class="material-icons field-icon">mail_outline</span>
+            <input
+              id="loginEmail"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              class="field-input">
+          </div>
+          <span class="error-msg" *ngIf="lf['email'].touched && lf['email'].errors?.['required']">Email is required</span>
+          <span class="error-msg" *ngIf="lf['email'].touched && lf['email'].errors?.['email']">Please enter a valid email</span>
         </div>
-</div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Password</label>
+          <div class="field-input-wrap" [class.field-error]="lf['password'].invalid && lf['password'].touched">
+            <span class="material-icons field-icon">lock_outline</span>
+            <input
+              id="loginPassword"
+              [type]="showLoginPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              class="field-input">
+            <button type="button" class="toggle-pw" (click)="showLoginPassword = !showLoginPassword" tabindex="-1">
+              <span class="material-icons">{{ showLoginPassword ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+          <span class="error-msg" *ngIf="lf['password'].touched && lf['password'].errors?.['required']">Password is required</span>
+        </div>
+
+        <!-- Backend error message -->
+        <div class="backend-error" *ngIf="loginError">
+          <span class="material-icons">error_outline</span>
+          {{ loginError }}
+        </div>
+
+        <button type="submit" class="auth-submit-btn" [disabled]="isLoading" id="loginSubmit">
+          <span *ngIf="!isLoading">Sign In</span>
+          <span *ngIf="isLoading" class="btn-spinner"></span>
+        </button>
+
+        <p class="auth-switch-hint">
+          Don't have an account?
+          <a (click)="switchTab('signup')" class="auth-link" id="goToSignup">Create one</a>
+        </p>
+      </form>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="auth-form-wrapper" [class.slide-in]="activeTab === 'signup'" [class.slide-out-right]="activeTab === 'login'">
+      <form [formGroup]="signupForm" (ngSubmit)="submitSignup()" *ngIf="activeTab === 'signup'" novalidate>
+
+        <div class="field-group">
+          <label class="field-label" for="signupName">Full name</label>
+          <div class="field-input-wrap" [class.field-error]="sf['name'].invalid && sf['name'].touched">
+            <span class="material-icons field-icon">person_outline</span>
+            <input
+              id="signupName"
+              type="text"
+              formControlName="name"
+              placeholder="Your name"
+              autocomplete="name"
+              class="field-input">
+          </div>
+          <span class="error-msg" *ngIf="sf['name'].touched && sf['name'].errors?.['required']">Name is required</span>
+          <span class="error-msg" *ngIf="sf['name'].touched && sf['name'].errors?.['minlength']">Name must be at least 2 characters</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="signupEmail">Email address</label>
+          <div class="field-input-wrap" [class.field-error]="sf['email'].invalid && sf['email'].touched">
+            <span class="material-icons field-icon">mail_outline</span>
+            <input
+              id="signupEmail"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              class="field-input">
+          </div>
+          <span class="error-msg" *ngIf="sf['email'].touched && sf['email'].errors?.['required']">Email is required</span>
+          <span class="error-msg" *ngIf="sf['email'].touched && sf['email'].errors?.['email']">Please enter a valid email</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="signupPassword">Password</label>
+          <div class="field-input-wrap" [class.field-error]="sf['password'].invalid && sf['password'].touched">
+            <span class="material-icons field-icon">lock_outline</span>
+            <input
+              id="signupPassword"
+              [type]="showSignupPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="At least 6 characters"
+              autocomplete="new-password"
+              class="field-input">
+            <button type="button" class="toggle-pw" (click)="showSignupPassword = !showSignupPassword" tabindex="-1">
+              <span class="material-icons">{{ showSignupPassword ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+          <span class="error-msg" *ngIf="sf['password'].touched && sf['password'].errors?.['required']">Password is required</span>
+          <span class="error-msg" *ngIf="sf['password'].touched && sf['password'].errors?.['minlength']">Password must be at least 6 characters</span>
+        </div>
+
+        <!-- Backend messages -->
+        <div class="backend-error" *ngIf="signupError">
+          <span class="material-icons">error_outline</span>
+          {{ signupError }}
+        </div>
+        <div class="backend-success" *ngIf="signupSuccess">
+          <span class="material-icons">check_circle_outline</span>
+          {{ signupSuccess }}
+        </div>
+
+        <button type="submit" class="auth-submit-btn" [disabled]="isLoading" id="signupSubmit">
+          <span *ngIf="!isLoading">Create Account</span>
+          <span *ngIf="isLoading" class="btn-spinner"></span>
+        </button>
+
+        <p class="auth-switch-hint">
+          Already have an account?
+          <a (click)="switchTab('login')" class="auth-link" id="goToLogin">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
 </div>
